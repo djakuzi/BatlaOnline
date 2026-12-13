@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   package:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-15
     timeout-minutes: 30
     defaults:
@@ -40,6 +41,9 @@ jobs:
             npm install --no-audit --no-fund
           fi
       - name: Package without publishing
+        # First-party branches only; explicit ad-hoc identity, no signing secrets.
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
         run: npm run package:mac
       - name: Verify app and disk image
         run: |
