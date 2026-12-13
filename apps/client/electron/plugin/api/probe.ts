@@ -1,4 +1,4 @@
-import type { iProbeReport, iProbeResult, tEndpoint } from '../../../contracts/api';
+import type { iProbeReport, iProbeResult, tEndpoint } from './type';
 
 const ORIGIN = 'https://batla-online.com';
 const TIMEOUT_MS = 10_000;

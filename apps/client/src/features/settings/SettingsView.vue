@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import type { iSettings, iSystemInfo } from '../../../contracts/settings';
+import type { iSettings, iSystemInfo } from '../../../electron/plugin/settings/type';
 import { bridge } from '../../core/platform/bridge';
 
 const settings = ref<iSettings | null>(null);

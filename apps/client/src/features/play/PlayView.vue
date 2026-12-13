@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { iGameState } from '../../../contracts/game';
+import type { iGameState } from '../../../electron/plugin/game/type';
 
 defineProps<{ state: iGameState; bridgeError: string }>();
 </script>

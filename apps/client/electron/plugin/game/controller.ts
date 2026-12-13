@@ -1,9 +1,9 @@
 import { WebContentsView, session } from 'electron';
 import type { BrowserWindow } from 'electron';
-import type { iGameState } from '../../contracts/game';
-import { GAME_URL, isGameUrl } from './security';
+import type { iGameState } from './type';
+import { GAME_URL, isGameUrl } from '../../main/security';
 
-import { getGameBounds } from '../../contracts/layout';
+import { getGameBounds } from '../../../contracts/layout';
 
 const GAME_PARTITION = 'persist:batla-game';
 

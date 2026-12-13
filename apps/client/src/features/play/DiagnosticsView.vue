@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import type { iProbeReport } from '../../../contracts/api';
+import type { iProbeReport } from '../../../electron/plugin/api/type';
 import { bridge } from '../../core/platform/bridge';
 
 const query = ref('');

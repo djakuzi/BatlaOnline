@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { SHELL_LAYOUT } from '../../../contracts/layout';
-import type { iGameState } from '../../../contracts/game';
+import type { iGameState } from '../../../electron/plugin/game/type';
 import { bridge } from '../../core/platform/bridge';
 
 const route = useRoute();
