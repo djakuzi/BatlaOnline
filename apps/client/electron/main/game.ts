@@ -2,7 +2,8 @@ import { BrowserWindow, WebContentsView, session } from 'electron';
 import type { iGameState } from '../../contracts/game';
 import { GAME_URL, isGameUrl } from './security';
 
-const HEADER_HEIGHT = 72;
+import { getGameBounds } from '../../contracts/layout';
+
 const GAME_PARTITION = 'persist:batla-game';
 
 export class GameView {
@@ -95,8 +96,7 @@ export class GameView {
   layout() {
     if (!this.view || this.window.isDestroyed()) return;
     const [width = 0, height = 0] = this.window.getContentSize();
-    const y = this.htmlFullscreen ? 0 : HEADER_HEIGHT;
-    this.view.setBounds({ x: 0, y, width, height: Math.max(0, height - y) });
+    this.view.setBounds(getGameBounds(width, height, this.htmlFullscreen));
     this.view.setVisible(this.visible && this.state.status === 'ready');
   }
 

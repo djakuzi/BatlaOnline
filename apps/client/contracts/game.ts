@@ -1,3 +1,4 @@
+import type { iSettings, iSystemInfo } from './settings';
 import type { iProbeReport } from './api';
 
 export const GAME_CHANNEL = {
@@ -15,6 +16,11 @@ export interface iGameState {
 }
 
 export interface iBatlaBridge {
+  settings: {
+    get(): Promise<iSettings>;
+    setStartupFullscreen(value: boolean): Promise<iSettings>;
+    getSystemInfo(): Promise<iSystemInfo>;
+  };
   api: { probe(query: string): Promise<iProbeReport>; copyReport(): Promise<boolean> };
   game: {
     setVisible(value: boolean): Promise<void>;

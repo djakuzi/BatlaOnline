@@ -35,11 +35,12 @@ async function copyReport() {
 
 <template>
   <main class="panel">
-    <h1>Проверка игрового представления</h1>
+    <span class="eyebrow">ТЕХНИЧЕСКАЯ ПРОВЕРКА</span>
+    <h2>Проверка игрового представления</h2>
     <p>При переходе на этот экран игра скрывается, но её WebContents не уничтожается.</p>
     <p>Вернись в «Играть» и проверь состояние матча, фокус и авторизацию.</p>
-    <section aria-labelledby="api-heading">
-      <h2 id="api-heading">Диагностика публичного API</h2>
+    <section class="surface-panel" aria-labelledby="api-heading">
+      <h3 id="api-heading">Диагностика публичного API</h3>
       <p>Разовая проверка ping и rooms. При наличии поискового запроса дополнительно проверяется players. Повторные запросы ограничены в main process.</p>
       <form @submit.prevent="probe">
         <label for="query">Никнейм для проверки (необязательно)</label>
@@ -69,8 +70,8 @@ form {
 input {
   font: inherit;
   color: inherit;
-  background: #22272d;
-  border: 1px solid #48515b;
+  background: var(--background);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 8px;
 }

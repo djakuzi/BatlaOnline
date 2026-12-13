@@ -1,6 +1,9 @@
 import { app, BrowserWindow, clipboard, ipcMain, session } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { join } from 'node:path';
+import { release } from 'node:os';
+import { SETTINGS_CHANNEL } from '../contracts/settings';
+import { SettingsStore } from './main/settings';
 import { API_CHANNEL } from '../contracts/api';
 import { ApiProbe } from './main/api/probe';
 import { GAME_CHANNEL } from '../contracts/game';
@@ -8,6 +11,7 @@ import { GameView } from './main/game';
 import { DEV_ORIGIN, isShellUrl } from './main/security';
 
 const apiProbe = new ApiProbe();
+const settings = new SettingsStore(join(app.getPath('userData'), 'settings.json'));
 let mainWindow: BrowserWindow | null = null;
 let game: GameView | null = null;
 const entry = join(__dirname, '../dist/index.html');
@@ -24,6 +28,18 @@ function validate(event: IpcMainInvokeEvent) {
 }
 
 function registerIpc() {
+  ipcMain.handle(SETTINGS_CHANNEL.get, (event) => {
+    validate(event);
+    return settings.get();
+  });
+  ipcMain.handle(SETTINGS_CHANNEL.setStartupFullscreen, (event, value: unknown) => {
+    validate(event);
+    return settings.setStartupFullscreen(value);
+  });
+  ipcMain.handle(SETTINGS_CHANNEL.getSystemInfo, (event) => {
+    validate(event);
+    return { appVersion: app.getVersion(), electronVersion: process.versions.electron, platform: process.platform, architecture: process.arch, osRelease: release() };
+  });
   ipcMain.handle(API_CHANNEL.probe, (event, query: unknown) => {
     validate(event);
     return apiProbe.run(query);
@@ -55,6 +71,12 @@ function registerIpc() {
 }
 
 async function createWindow() {
+  let startupFullscreen = false;
+  try {
+    startupFullscreen = settings.get().startupFullscreen;
+  } catch {
+    // Open a recoverable window even when settings cannot be read.
+  }
   const window = new BrowserWindow({
     title: 'Batla Desktop',
     width: 1280,
@@ -62,6 +84,7 @@ async function createWindow() {
     minWidth: 960,
     minHeight: 640,
     show: false,
+    fullscreen: startupFullscreen,
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -72,6 +95,8 @@ async function createWindow() {
     },
   });
   mainWindow = window;
+  window.webContents.setZoomFactor(1);
+  window.webContents.on('zoom-changed', () => window.webContents.setZoomFactor(1));
   const controller = new GameView(window);
   game = controller;
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
