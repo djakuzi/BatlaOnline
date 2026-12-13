@@ -16,5 +16,6 @@ export default tseslint.config(
   },
   { files: ['electron/**/*.ts', 'tests/**/*.ts', '*.mts', '*.mjs'], languageOptions: { globals: globals.node } },
   { files: ['src/**/*.ts'], languageOptions: { globals: globals.browser } },
+  { files: ['**/*.{ts,mts,vue}'], rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] } },
   prettier,
 );

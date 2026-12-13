@@ -38,21 +38,21 @@ export class GameView {
     const contents = view.webContents;
     gameSession.setPermissionCheckHandler(
       (sender, permission, origin) =>
-        sender === contents && permission === 'pointerLock' && isGameUrl(origin) && isGameUrl(contents.getURL()),
+        sender === contents && (permission === 'pointerLock' || permission === 'fullscreen') && this.visible && isGameUrl(origin) && isGameUrl(contents.getURL()),
     );
     gameSession.setPermissionRequestHandler((sender, permission, callback, details) => {
-      callback(sender === contents && permission === 'pointerLock' && isGameUrl(details.requestingUrl) && isGameUrl(contents.getURL()));
+      callback(sender === contents && (permission === 'pointerLock' || permission === 'fullscreen') && this.visible && isGameUrl(details.requestingUrl) && isGameUrl(contents.getURL()));
     });
     contents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    contents.on('will-navigate', (event, url) => {
-      if (!isGameUrl(url)) event.preventDefault();
+    contents.on('will-navigate', (event) => {
+      if (!isGameUrl(event.url)) event.preventDefault();
     });
-    contents.on('will-redirect', (event, url, _inPlace, isMainFrame) => {
-      if (isMainFrame && !isGameUrl(url)) event.preventDefault();
+    contents.on('will-redirect', (event) => {
+      if (event.isMainFrame && !isGameUrl(event.url)) event.preventDefault();
     });
     contents.on('did-start-loading', () => {
       if (this.view !== view) return;
-      this.state = { status: 'loading', error: null };
+      if (this.state.status !== 'ready') this.state = { status: 'loading', error: null };
       this.layout();
     });
     contents.on('did-finish-load', () => {
@@ -67,10 +67,12 @@ export class GameView {
       if (this.view === view) this.fail('Сбой игрового процесса: ' + details.reason);
     });
     contents.on('enter-html-full-screen', () => {
+      if (this.view !== view) return;
       this.htmlFullscreen = true;
       this.layout();
     });
     contents.on('leave-html-full-screen', () => {
+      if (this.view !== view) return;
       this.htmlFullscreen = false;
       this.layout();
     });

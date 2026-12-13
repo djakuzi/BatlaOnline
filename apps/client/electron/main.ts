@@ -61,11 +61,11 @@ async function createWindow() {
   const controller = new GameView(window);
   game = controller;
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  window.webContents.on('will-navigate', (event, url) => {
-    if (!isShellUrl(url, entry, dev)) event.preventDefault();
+  window.webContents.on('will-navigate', (event) => {
+    if (!isShellUrl(event.url, entry, dev)) event.preventDefault();
   });
-  window.webContents.on('will-redirect', (event, url, _inPlace, isMainFrame) => {
-    if (isMainFrame && !isShellUrl(url, entry, dev)) event.preventDefault();
+  window.webContents.on('will-redirect', (event) => {
+    if (event.isMainFrame && !isShellUrl(event.url, entry, dev)) event.preventDefault();
   });
   window.on('resize', () => controller.layout());
   window.on('enter-full-screen', () => controller.layout());
@@ -83,6 +83,9 @@ async function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  if (['no-sandbox', 'disable-web-security', 'ignore-certificate-errors'].some((flag) => app.commandLine.hasSwitch(flag))) {
+    throw new Error('Unsafe Electron launch flags');
+  }
   session.defaultSession.setPermissionCheckHandler(() => false);
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   registerIpc();
