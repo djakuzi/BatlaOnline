@@ -58,3 +58,31 @@ jobs:
             shasum -a 256 "$image"
             ls -lh "$image"
           done
+      - name: Smoke test packaged application (offline shell)
+        run: |
+          set -euo pipefail
+          profile="$(mktemp -d)"
+          log="$profile/smoke.log"
+          pid=""
+          cleanup() {
+            if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+            rm -rf "$profile"
+          }
+          trap cleanup EXIT
+          BATLA_SMOKE_PROFILE="$profile" "release/mac-arm64/Batla Desktop.app/Contents/MacOS/Batla Desktop" --batla-smoke > "$log" 2>&1 &
+          pid=$!
+          for attempt in $(seq 1 60); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              status=0
+              wait "$pid" || status=$?
+              pid=""
+              cat "$log"
+              test "$status" = 0
+              grep -Fx BATLA_SMOKE_OK "$log"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$log"
+          echo "Packaged smoke test timed out"
+          exit 1

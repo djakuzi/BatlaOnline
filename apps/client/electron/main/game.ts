@@ -1,4 +1,5 @@
-import { BrowserWindow, WebContentsView, session } from 'electron';
+import { WebContentsView, session } from 'electron';
+import type { BrowserWindow } from 'electron';
 import type { iGameState } from '../../contracts/game';
 import { GAME_URL, isGameUrl } from './security';
 
@@ -20,7 +21,9 @@ export class GameView {
 
   private fail(error: string) {
     this.state = { status: 'error', error };
+    this.htmlFullscreen = false;
     this.layout();
+    if (!this.window.isDestroyed()) this.window.webContents.focus();
   }
 
   private create() {
@@ -57,7 +60,7 @@ export class GameView {
       this.layout();
     });
     contents.on('did-finish-load', () => {
-      if (this.view !== view) return;
+      if (this.view !== view || contents.isDestroyed() || !isGameUrl(contents.getURL())) return;
       this.state = { status: 'ready', error: null };
       this.layout();
     });
@@ -82,7 +85,7 @@ export class GameView {
     this.state = { status: 'loading', error: null };
     this.layout();
     void contents.loadURL(GAME_URL).catch(() => {
-      if (this.view === view && this.state.status === 'loading') this.fail('Не удалось открыть Batla Online');
+      if (this.view === view && this.state.status !== 'error') this.fail('Не удалось открыть Batla Online');
     });
   }
 
@@ -97,7 +100,7 @@ export class GameView {
     if (!this.view || this.window.isDestroyed()) return;
     const [width = 0, height = 0] = this.window.getContentSize();
     this.view.setBounds(getGameBounds(width, height, this.htmlFullscreen));
-    this.view.setVisible(this.visible && this.state.status === 'ready');
+    this.view.setVisible(this.visible && this.state.status === 'ready' && !this.view.webContents.isDestroyed());
   }
 
   reload() {
@@ -112,6 +115,9 @@ export class GameView {
     this.state = { status: 'idle', error: null };
     if (!view) return;
     if (!this.window.isDestroyed()) this.window.contentView.removeChildView(view);
+    const gameSession = session.fromPartition(GAME_PARTITION);
+    gameSession.setPermissionCheckHandler(() => false);
+    gameSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     if (!view.webContents.isDestroyed()) view.webContents.close({ waitForBeforeUnload: false });
   }
 }

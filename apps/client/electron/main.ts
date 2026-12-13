@@ -9,6 +9,16 @@ import { ApiProbe } from './main/api/probe';
 import { GAME_CHANNEL } from '../contracts/game';
 import { GameView } from './main/game';
 import { DEV_ORIGIN, isShellUrl } from './main/security';
+import { verifyPackagedShell } from './main/smoke';
+
+const smoke = app.isPackaged && app.commandLine.hasSwitch('batla-smoke');
+if (smoke) {
+  const profile = process.env.BATLA_SMOKE_PROFILE;
+  if (!profile) throw new Error('Smoke test requires an isolated profile');
+  app.setPath('userData', profile);
+}
+const primary = app.requestSingleInstanceLock();
+if (!primary) app.quit();
 
 const apiProbe = new ApiProbe();
 const settings = new SettingsStore(join(app.getPath('userData'), 'settings.json'));
@@ -54,11 +64,11 @@ function registerIpc() {
   ipcMain.handle(GAME_CHANNEL.visible, (event, value: unknown) => {
     validate(event);
     if (typeof value !== 'boolean') throw new Error('Invalid visibility');
-    game?.setVisible(value);
+    if (!smoke) game?.setVisible(value);
   });
   ipcMain.handle(GAME_CHANNEL.reload, (event) => {
     validate(event);
-    game?.reload();
+    if (!smoke) game?.reload();
   });
   ipcMain.handle(GAME_CHANNEL.status, (event) => {
     validate(event);
@@ -84,7 +94,7 @@ async function createWindow() {
     minWidth: 960,
     minHeight: 640,
     show: false,
-    fullscreen: startupFullscreen,
+    fullscreen: !smoke && startupFullscreen,
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -109,6 +119,7 @@ async function createWindow() {
   window.on('resize', () => controller.layout());
   window.on('enter-full-screen', () => controller.layout());
   window.on('leave-full-screen', () => controller.layout());
+  window.on('close', () => controller.dispose());
   window.on('closed', () => {
     controller.dispose();
     if (mainWindow === window) {
@@ -116,12 +127,24 @@ async function createWindow() {
       game = null;
     }
   });
-  window.once('ready-to-show', () => window.show());
+  if (!smoke) window.once('ready-to-show', () => window.show());
   if (dev) await window.loadURL(DEV_ORIGIN);
-  else await window.loadFile(entry);
+  else await window.loadFile(entry, smoke ? { hash: '/settings' } : undefined);
+  if (smoke) {
+    await verifyPackagedShell(window);
+    console.log('BATLA_SMOKE_OK');
+    app.exit(0);
+  }
 }
 
+app.on('second-instance', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+});
+
 app.whenReady().then(async () => {
+  if (!primary) return;
   if (['no-sandbox', 'disable-web-security', 'ignore-certificate-errors'].some((flag) => app.commandLine.hasSwitch(flag))) {
     throw new Error('Unsafe Electron launch flags');
   }
@@ -134,7 +157,8 @@ app.whenReady().then(async () => {
   });
 }).catch(() => {
   console.error('Failed to start Batla Desktop');
-  app.quit();
+  if (smoke) app.exit(1);
+  else app.quit();
 });
 
 app.on('window-all-closed', () => {

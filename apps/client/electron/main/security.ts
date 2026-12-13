@@ -8,7 +8,7 @@ export const DEV_ORIGIN = 'http://127.0.0.1:5173';
 export function isGameUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return !url.username && !url.password && GAME_ORIGINS.has(url.origin);
+    return url.protocol === 'https:' && !url.username && !url.password && GAME_ORIGINS.has(url.origin);
   } catch {
     return false;
   }
@@ -20,7 +20,7 @@ export function isShellUrl(value: string, entry: string, dev: boolean): boolean 
     if (dev) {
       return url.origin === DEV_ORIGIN && url.pathname === '/' && !url.username && !url.password;
     }
-    return url.protocol === 'file:' && fileURLToPath(url) === resolve(entry);
+    return url.protocol === 'file:' && !url.host && !url.search && fileURLToPath(url) === resolve(entry);
   } catch {
     return false;
   }

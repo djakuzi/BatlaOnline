@@ -31,13 +31,13 @@ export class SettingsStore {
     try {
       writeFileSync(temporaryPath, JSON.stringify(settings, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
       renameSync(temporaryPath, this.path);
-    } catch {
+    } catch (error) {
       try {
         rmSync(temporaryPath, { force: true });
       } catch {
         // Preserve the original write failure.
       }
-      throw new Error('Settings could not be saved');
+      throw new Error('Settings could not be saved', { cause: error });
     }
     return settings;
   }

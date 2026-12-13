@@ -54,7 +54,7 @@ async function readJson(response: Response): Promise<unknown> {
 function retryDelay(value: string | null, now: number): number {
   if (!value) return MIN_INTERVAL_MS;
   const seconds = /^\d+$/.test(value) ? Number(value) : (Date.parse(value) - now) / 1000;
-  return Number.isFinite(seconds) ? Math.max(MIN_INTERVAL_MS, seconds * 1000) : MIN_INTERVAL_MS;
+  return Number.isFinite(seconds) ? Math.max(MIN_INTERVAL_MS, Math.min(seconds * 1000, 8_640_000_000_000_000 - now)) : MIN_INTERVAL_MS;
 }
 
 export class ApiProbe {
@@ -72,7 +72,8 @@ export class ApiProbe {
     const query = parseQuery(input);
     if (this.pending) return this.pending;
     if (Date.now() < this.nextAllowed && this.last) {
-      return Promise.resolve({ ...this.last, retryAfterSeconds: Math.ceil((this.nextAllowed - Date.now()) / 1000) });
+      this.last = { ...this.last, retryAfterSeconds: Math.ceil((this.nextAllowed - Date.now()) / 1000) };
+      return Promise.resolve(this.last);
     }
     this.nextAllowed = Date.now() + MIN_INTERVAL_MS;
     this.pending = this.collect(query).then((report) => {

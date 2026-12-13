@@ -11,6 +11,7 @@ Batla Desktop — неофициальная десктопная оболочк
 
 - [Запуск и проверка клиента](apps/client/projectSetup/index.md)
 - [Архитектура клиента](apps/client/architecture/index.md)
+- [Приёмка alpha](apps/client/testing/index.md)
 - [Локальная упаковка macOS](apps/client/release/index.md)
 - [Исследование Batla API](integrations/batla-api/index.md)
 - [Git и проверки](project/workflow/index.md)
