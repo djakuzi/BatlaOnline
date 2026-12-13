@@ -1,0 +1,40 @@
+name: Documentation / Verify
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'apps/documentation/**'
+      - '.github/workflows/documentation-verify.yml'
+      - '.github/workflows/documentation-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        edition: [stable, development]
+    defaults:
+      run:
+        working-directory: apps/documentation
+    env:
+      BATLA_DOCS_EDITION: ${{ matrix.edition }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+      - run: npm run build
