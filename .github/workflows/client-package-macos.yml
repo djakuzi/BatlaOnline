@@ -1,6 +1,8 @@
 name: Client / Package macOS
 
 on:
+  push:
+    branches: [development]
   pull_request:
     paths:
       - 'apps/client/**'
@@ -86,3 +88,17 @@ jobs:
           cat "$log"
           echo "Packaged smoke test timed out"
           exit 1
+      - name: Generate download checksums
+        run: |
+          cd release
+          shasum -a 256 *.dmg > SHA256SUMS.txt
+      - name: Upload test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: batla-desktop-mac-arm64-${{ github.run_id }}
+          path: |
+            apps/client/release/*.dmg
+            apps/client/release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

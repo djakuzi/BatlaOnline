@@ -6,4 +6,4 @@ Main владеет WebContentsView, preload предоставляет толь
 
 При изменении интеграции игры проверить загрузку, фокус, Pointer Lock, fullscreen, переключение раздела, сохранение сессии и закрытие окна. Не добавлять функциональные заглушки.
 
-Упаковка: [локальная сборка macOS](../../docs/apps/client/release/index.md). Не публиковать DMG и не ослаблять Electron security settings ради упаковки.
+Упаковка: [локальная сборка macOS](../../docs/apps/client/release/index.md). Тестовые DMG разрешены как временные Actions artifacts согласно документации упаковки. Не публиковать GitHub Releases без отдельного согласования и не ослаблять Electron security settings ради упаковки.
