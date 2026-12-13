@@ -1,24 +1,18 @@
-name: Client / Package macOS
+name: Client / Package Desktop
 
 on:
-  push:
-    branches: [development]
-  pull_request:
-    paths:
-      - 'apps/client/**'
-      - '.github/workflows/client-package-macos.yml'
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      channel:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
-concurrency:
-  group: macos-package-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
   package:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' && ((inputs.channel == 'main' && github.ref == 'refs/heads/main') || (inputs.channel == 'development' && github.ref == 'refs/heads/development'))
     runs-on: macos-15
     timeout-minutes: 30
     defaults:
@@ -43,9 +37,6 @@ jobs:
             npm install --no-audit --no-fund
           fi
       - name: Package without publishing
-        # First-party branches only; explicit ad-hoc identity, no signing secrets.
-        env:
-          CSC_FOR_PULL_REQUEST: 'true'
         run: npm run package:mac
       - name: Verify app and disk image
         run: |
@@ -95,7 +86,7 @@ jobs:
       - name: Upload test build
         uses: actions/upload-artifact@v4
         with:
-          name: batla-desktop-mac-arm64-${{ github.run_id }}
+          name: batla-desktop-${{ inputs.channel }}-mac-arm64-${{ github.run_id }}
           path: |
             apps/client/release/*.dmg
             apps/client/release/SHA256SUMS.txt
