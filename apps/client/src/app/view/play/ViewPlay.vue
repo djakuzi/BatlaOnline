@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import type { iGameState } from '../../../electron/plugin/game/type';
+import type { iGameState } from '../../../../electron/plugin/game/type';
 
-defineProps<{ state: iGameState; bridgeError: string }>();
+interface PropsViewPlay {
+  state: iGameState;
+  bridgeError: string;
+}
+
+defineProps<PropsViewPlay>();
 </script>
 
 <template>
