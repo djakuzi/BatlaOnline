@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, session } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { join } from 'node:path';
 import { API_CHANNEL } from '../contracts/api';
@@ -27,6 +27,13 @@ function registerIpc() {
   ipcMain.handle(API_CHANNEL.probe, (event, query: unknown) => {
     validate(event);
     return apiProbe.run(query);
+  });
+  ipcMain.handle(API_CHANNEL.copyReport, (event) => {
+    validate(event);
+    const report = apiProbe.getReportText();
+    if (!report) return false;
+    clipboard.writeText(report);
+    return true;
   });
   ipcMain.handle(GAME_CHANNEL.visible, (event, value: unknown) => {
     validate(event);

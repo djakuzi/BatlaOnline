@@ -25,8 +25,8 @@ async function probe() {
 async function copyReport() {
   if (!report.value) return;
   try {
-    await navigator.clipboard.writeText(JSON.stringify(report.value, null, 2));
-    copyStatus.value = 'Отчёт скопирован';
+    const copied = await bridge.api.copyReport();
+    copyStatus.value = copied ? 'Отчёт скопирован' : 'Отчёт недоступен. Выдели текст вручную.';
   } catch {
     copyStatus.value = 'Копирование недоступно. Выдели текст отчёта вручную.';
   }

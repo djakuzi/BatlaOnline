@@ -21,7 +21,9 @@ describe('API probe', () => {
       .mockResolvedValueOnce(new Response('{"rooms":[]}'))
       .mockResolvedValueOnce(new Response('[]'));
     const probe = new ApiProbe(request);
+    expect(probe.getReportText()).toBeNull();
     const report = await probe.run('a&b');
+    expect(JSON.parse(probe.getReportText() ?? 'null')).toEqual(report);
     expect(report.results.map((r) => r.status)).toEqual([204, 200, 200]);
     expect(String(request.mock.calls[2]?.[0])).toBe('https://batla-online.com/api/players?q=a%26b');
     expect(request.mock.calls[0]?.[1]).toMatchObject({ credentials: 'omit', redirect: 'error' });

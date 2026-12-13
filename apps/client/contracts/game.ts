@@ -15,7 +15,7 @@ export interface iGameState {
 }
 
 export interface iBatlaBridge {
-  api: { probe(query: string): Promise<iProbeReport> };
+  api: { probe(query: string): Promise<iProbeReport>; copyReport(): Promise<boolean> };
   game: {
     setVisible(value: boolean): Promise<void>;
     reload(): Promise<void>;

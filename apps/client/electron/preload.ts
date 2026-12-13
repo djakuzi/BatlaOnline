@@ -4,7 +4,10 @@ import { GAME_CHANNEL } from '../contracts/game';
 import type { iBatlaBridge } from '../contracts/game';
 
 const bridge: iBatlaBridge = {
-  api: { probe: (query) => ipcRenderer.invoke(API_CHANNEL.probe, query) },
+  api: {
+    probe: (query) => ipcRenderer.invoke(API_CHANNEL.probe, query),
+    copyReport: () => ipcRenderer.invoke(API_CHANNEL.copyReport),
+  },
   game: {
     setVisible: (value) => ipcRenderer.invoke(GAME_CHANNEL.visible, value),
     reload: () => ipcRenderer.invoke(GAME_CHANNEL.reload),

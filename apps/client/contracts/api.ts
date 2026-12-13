@@ -1,4 +1,4 @@
-export const API_CHANNEL = { probe: 'api:probe' } as const;
+export const API_CHANNEL = { probe: 'api:probe', copyReport: 'api:copy-report' } as const;
 
 export type tEndpoint = 'ping' | 'rooms' | 'players';
 export type tProbeError = 'timeout' | 'network' | 'http' | 'invalid-json' | 'too-large';

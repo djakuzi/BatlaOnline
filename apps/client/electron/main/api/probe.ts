@@ -64,6 +64,10 @@ export class ApiProbe {
 
   constructor(private readonly request: typeof fetch = fetch) {}
 
+  getReportText(): string | null {
+    return this.last ? JSON.stringify(this.last, null, 2) : null;
+  }
+
   run(input: unknown): Promise<iProbeReport> {
     const query = parseQuery(input);
     if (this.pending) return this.pending;
