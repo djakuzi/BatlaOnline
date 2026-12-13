@@ -19,7 +19,7 @@ export class SettingsStore {
       if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return { startupFullscreen: false };
       }
-      throw new Error('Settings could not be read');
+      throw new Error('Settings could not be read', { cause: error });
     }
   }
 
