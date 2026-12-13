@@ -1,4 +1,4 @@
-import type { iBatlaBridge } from '../contracts/game';
+import type { iBatlaBridge } from '../electron/type/bridge.type';
 
 declare global {
   interface Window {

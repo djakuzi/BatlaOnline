@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiProbe, describeShape, parseQuery } from '../electron/main/api/probe';
+import { ApiProbe, describeShape, parseQuery } from '../electron/plugin/api/probe';
 
 describe('API probe', () => {
   it('describes types without retaining string values', () => {

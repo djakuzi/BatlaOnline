@@ -1,0 +1,95 @@
+name: Client / Package Desktop
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.event_name == 'push' && ((inputs.channel == 'main' && github.ref == 'refs/heads/main') || (inputs.channel == 'development' && github.ref == 'refs/heads/development'))
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/client
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check runner
+        run: test "$(uname -m)" = arm64
+      - name: Install
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Package without publishing
+        run: npm run package:mac
+      - name: Verify app and disk image
+        run: |
+          set -euo pipefail
+          app="release/mac-arm64/Batla Desktop.app"
+          test -f "$app/Contents/Resources/app.asar"
+          test "$(lipo -archs "$app/Contents/MacOS/Batla Desktop")" = arm64
+          codesign --verify --deep --strict "$app"
+          for image in release/*.dmg; do
+            test -f "$image"
+            hdiutil verify "$image"
+            shasum -a 256 "$image"
+            ls -lh "$image"
+          done
+      - name: Smoke test packaged application (offline shell)
+        run: |
+          set -euo pipefail
+          profile="$(mktemp -d)"
+          log="$profile/smoke.log"
+          pid=""
+          cleanup() {
+            if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+            rm -rf "$profile"
+          }
+          trap cleanup EXIT
+          BATLA_SMOKE_PROFILE="$profile" "release/mac-arm64/Batla Desktop.app/Contents/MacOS/Batla Desktop" --batla-smoke > "$log" 2>&1 &
+          pid=$!
+          for attempt in $(seq 1 60); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              status=0
+              wait "$pid" || status=$?
+              pid=""
+              cat "$log"
+              test "$status" = 0
+              grep -Fx BATLA_SMOKE_OK "$log"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$log"
+          echo "Packaged smoke test timed out"
+          exit 1
+      - name: Generate download checksums
+        run: |
+          cd release
+          shasum -a 256 *.dmg > SHA256SUMS.txt
+      - name: Upload test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: batla-desktop-${{ inputs.channel }}-mac-arm64-${{ github.run_id }}
+          path: |
+            apps/client/release/*.dmg
+            apps/client/release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

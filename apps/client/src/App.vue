@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import DesktopLayout from './app/layouts/DesktopLayout.vue';
+import LayoutDesktop from './app/layouts/LayoutDesktop.vue';
 </script>
 
 <template>
-  <DesktopLayout />
+  <LayoutDesktop />
 </template>

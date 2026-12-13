@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SettingsStore, parseSettings } from '../electron/main/settings';
+import { SettingsStore, parseSettings } from '../electron/plugin/settings/store';
 
 describe('settings persistence', () => {
   let directory: string;

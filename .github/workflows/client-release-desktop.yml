@@ -1,0 +1,19 @@
+name: Client / Release Desktop
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-main
+  cancel-in-progress: false
+
+jobs:
+  package:
+    uses: ./.github/workflows/client-package-desktop.yml
+    with:
+      channel: main
