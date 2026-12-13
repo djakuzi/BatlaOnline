@@ -8,7 +8,7 @@ const MIN_INTERVAL_MS = 60_000;
 export function parseQuery(value: unknown): string {
   if (typeof value !== 'string') throw new Error('Invalid search query');
   const query = value.trim();
-  if (query && (query.length < 2 || query.length > 40 || /[\u0000-\u001f\u007f]/u.test(query))) {
+  if (query && (query.length < 2 || query.length > 40 || [...query].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127))) {
     throw new Error('Invalid search query');
   }
   return query;
