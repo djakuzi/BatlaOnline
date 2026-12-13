@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #e5e8eb;
+  background: #14181d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.toolbar {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #343b43;
+  background: #22272d;
+}
+.toolbar strong { color: #dfa14d; white-space: nowrap; }
+nav { display: flex; gap: 12px; }
+a { color: #b7c0c8; text-decoration: none; }
+.router-link-active { color: #dfa14d; }
+.status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button { font: inherit; color: inherit; background: #303840; border: 1px solid #48515b; border-radius: 4px; padding: 8px; cursor: pointer; white-space: nowrap; }
+button:disabled { opacity: 0.5; cursor: default; }
+.panel { padding: 24px; }
