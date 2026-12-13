@@ -1,0 +1,22 @@
+:root {
+  --ifm-color-primary: #875000;
+  --ifm-color-primary-dark: #794800;
+  --ifm-color-primary-darker: #734400;
+  --ifm-color-primary-darkest: #5e3800;
+  --ifm-color-primary-light: #965900;
+  --ifm-color-primary-lighter: #9c5d00;
+  --ifm-color-primary-lightest: #b16a00;
+  --ifm-font-family-base: system-ui, -apple-system, sans-serif;
+  --ifm-global-radius: 6px;
+}
+[data-theme='dark'] {
+  --ifm-color-primary: #dfa14d;
+  --ifm-color-primary-dark: #da9336;
+  --ifm-color-primary-darker: #d78c2b;
+  --ifm-color-primary-darkest: #b77321;
+  --ifm-color-primary-light: #e4af64;
+  --ifm-color-primary-lighter: #e7b66f;
+  --ifm-color-primary-lightest: #eec991;
+  --ifm-background-color: #14181d;
+  --ifm-background-surface-color: #22272d;
+}

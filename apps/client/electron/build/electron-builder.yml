@@ -1,0 +1,20 @@
+appId: io.github.djakuzi.batla.desktop
+productName: Batla Desktop
+asar: true
+npmRebuild: false
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+artifactName: batla-desktop-${version}-mac-${arch}.${ext}
+publish: null
+mac:
+  category: public.app-category.games
+  target:
+    - target: dmg
+      arch: arm64
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false

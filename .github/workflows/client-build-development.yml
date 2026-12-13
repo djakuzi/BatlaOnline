@@ -1,0 +1,19 @@
+name: Client / Build Development
+
+on:
+  push:
+    branches:
+      - development
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-development
+  cancel-in-progress: true
+
+jobs:
+  package:
+    uses: ./.github/workflows/client-package-desktop.yml
+    with:
+      channel: development
