@@ -1,0 +1,69 @@
+name: Documentation / Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Publish main and development documentation to public GitHub Pages'
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.confirm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: stable
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: development
+          path: development
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build stable and development
+        run: |
+          set -euo pipefail
+          for edition in stable development; do
+            (
+              cd "$edition/apps/documentation"
+              if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+              BATLA_DOCS_EDITION="$edition" npm run build
+            )
+          done
+          mkdir -p site/docs
+          cp -a stable/apps/documentation/build/. site/docs/
+          test ! -e site/docs/development
+          mkdir -p site/docs/development
+          cp -a development/apps/documentation/build/. site/docs/development/
+          printf '%s\n' '<!doctype html><meta charset="utf-8"><title>Batla Desktop</title><a href="./docs/">Documentation</a>' > site/index.html
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
