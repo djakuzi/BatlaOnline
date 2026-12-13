@@ -1,10 +1,13 @@
 import { app, BrowserWindow, ipcMain, session } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { join } from 'node:path';
+import { API_CHANNEL } from '../contracts/api';
+import { ApiProbe } from './main/api/probe';
 import { GAME_CHANNEL } from '../contracts/game';
 import { GameView } from './main/game';
 import { DEV_ORIGIN, isShellUrl } from './main/security';
 
+const apiProbe = new ApiProbe();
 let mainWindow: BrowserWindow | null = null;
 let game: GameView | null = null;
 const entry = join(__dirname, '../dist/index.html');
@@ -21,6 +24,10 @@ function validate(event: IpcMainInvokeEvent) {
 }
 
 function registerIpc() {
+  ipcMain.handle(API_CHANNEL.probe, (event, query: unknown) => {
+    validate(event);
+    return apiProbe.run(query);
+  });
   ipcMain.handle(GAME_CHANNEL.visible, (event, value: unknown) => {
     validate(event);
     if (typeof value !== 'boolean') throw new Error('Invalid visibility');

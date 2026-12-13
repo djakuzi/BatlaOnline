@@ -1,3 +1,5 @@
+import type { iProbeReport } from './api';
+
 export const GAME_CHANNEL = {
   visible: 'game:visible',
   reload: 'game:reload',
@@ -13,6 +15,7 @@ export interface iGameState {
 }
 
 export interface iBatlaBridge {
+  api: { probe(query: string): Promise<iProbeReport> };
   game: {
     setVisible(value: boolean): Promise<void>;
     reload(): Promise<void>;
